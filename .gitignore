@@ -33,3 +33,7 @@ Thumbs.db
 # FastHTML
 __sessions/
 tests/artifacts/
+
+# Generated
+# The OpenAPI client is produced by scripts/generate_openapi_client.ps1.
+/generated/
