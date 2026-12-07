@@ -162,5 +162,3 @@ If you have the test dependencies installed, run the relevant test module direct
 - [Server-Side SSE Code Run Guide](./docs/server_side_sse_code_run_guide.md)
 - [Pyodide Worker Communication](./docs/pyodide_worker_communication.md)
 - [Browser/WASM, SSE and Code Runner Walkthrough](./docs/browser_wasm_sse_code_runner_walkthrough.md)
-
-
