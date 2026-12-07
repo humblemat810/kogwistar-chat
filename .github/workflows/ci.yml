@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WORKBENCH_REVISION: 0acd2c30780615a346bc051feb26f80593314e35
+  KOGWISTAR_REVISION: 57d73f5faa4cbc62a4de7560847ce116cde2739f
+  KOGWISTAR_LLM_WIKI_REVISION: 1200610a1a71cd2c4151f5aac6e30c230ba13863
+
+jobs:
+  browser-single-pack:
+    name: Browser single-pack gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout the chat application
+        uses: actions/checkout@v7
+
+      - name: Checkout the browser workbench
+        uses: actions/checkout@v7
+        with:
+          repository: humblemat810/kogwistar-wasm-workbench
+          ref: ${{ env.WORKBENCH_REVISION }}
+          path: kogwistar-wasm-workbench
+          persist-credentials: false
+
+      - name: Checkout the Kogwistar core
+        uses: actions/checkout@v7
+        with:
+          repository: humblemat810/kogwistar
+          ref: ${{ env.KOGWISTAR_REVISION }}
+          path: kogwistar-wasm-workbench/kogwistar
+          persist-credentials: false
+
+      - name: Checkout the Kogwistar application
+        uses: actions/checkout@v7
+        with:
+          repository: humblemat810/kogwistar-llm-wiki
+          ref: ${{ env.KOGWISTAR_LLM_WIKI_REVISION }}
+          path: kogwistar-wasm-workbench/kogwistar-llm-wiki
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.13
+
+      - name: Install the browser dependencies
+        working-directory: kogwistar-wasm-workbench
+        run: npm ci --no-audit --no-fund
+
+      - name: Set up the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.97.1
+          targets: wasm32-unknown-unknown
+
+      - name: Build the Rust/WASM browser modules
+        working-directory: kogwistar-wasm-workbench
+        run: node scripts/build-wasm.mjs
+
+      - name: Verify the workbench browser services
+        working-directory: kogwistar-wasm-workbench
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/proof_e2e.mjs --browser chromium
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Assemble the single browser pack
+        run: >-
+          python scripts/build_wasm_workbench.py
+          --workbench-repo kogwistar-wasm-workbench
+          --revision ${{ env.WORKBENCH_REVISION }}
+          --skip-build
+          --output static/wasm
+
+      - name: Install the chat test dependencies
+        run: python -m pip install -e ".[dev,browser]"
+
+      - name: Run the chat regression suite
+        run: |
+          set -o pipefail
+          python -m pytest tests -q -p no:cacheprovider 2>&1 | tee pytest-output.txt
+
+      - name: Upload the pytest output
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pytest-output
+          path: pytest-output.txt
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run the real-browser single-pack proof
+        run: python tests/browser_wasm_single_pack.py --browser chromium

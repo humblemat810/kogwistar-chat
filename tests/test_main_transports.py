@@ -426,7 +426,7 @@ def test_assistant_sse_relay_yields_multiple_frames_over_time(monkeypatch):
     items = asyncio.run(run())
 
     assert len(items) == 3
-    assert f"evt-{run_id}-1" in items[0][1]["data"]
+    assert f"run-{run_id}" in items[0][1]["data"]
     assert session["run_state"][run_id]["text"] == "Hello"
     assert f"evt-{run_id}-3" in items[2][1]["data"]
     assert session["run_state"][run_id]["terminal"] is True
@@ -457,7 +457,8 @@ def test_assistant_sse_relay_advances_state_on_first_event(monkeypatch):
     first = asyncio.run(run())
 
     assert session["run_state"][run_id]["last_seq"] == 1
-    assert f"evt-{run_id}-1" in first["data"]
+    assert f"run-{run_id}" in first["data"]
+    assert "thinking-state" in first["data"]
 
 
 def test_upstream_failure_event_surfaces_nested_error_message():
@@ -516,9 +517,11 @@ def test_debug_live_stream_yields_multiple_frames_over_time(monkeypatch):
     items = asyncio.run(run())
 
     assert len(items) == 3
-    assert f"evt-{run_id}-1" in items[0][1]["data"]
-    assert f"evt-{run_id}-2" in items[1][1]["data"]
-    assert f"evt-{run_id}-3" in items[2][1]["data"]
+    assert f'id="evt-{run_id}-1"' not in items[0][1]["data"]
+    assert f'id="evt-{run_id}-2"' not in items[1][1]["data"]
+    assert f'id="evt-{run_id}-3"' in items[2][1]["data"]
+    assert f'id="evt-{run_id}-1"' in items[2][1]["data"]
+    assert f'id="evt-{run_id}-2"' in items[2][1]["data"]
     assert items[1][0] - items[0][0] >= 0.02
     assert items[2][0] - items[1][0] >= 0.02
     assert session["debug_panel"]["mode"] == "history"

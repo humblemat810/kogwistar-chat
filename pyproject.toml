@@ -9,7 +9,7 @@ description = "FastHTML + HTMX + SSE chat substrate with a client-side Pyodide w
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "python-fasthtml",
+    "python-fasthtml>=0.15,<0.16",
     "httpx",
     "python-jose[cryptography]",
     "pydantic",
