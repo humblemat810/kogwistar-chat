@@ -69,7 +69,11 @@ def Sidebar(conversations=None):
     conv_items = [
         Li(
             A(
-                f"Chat {c.get('id', '...')} ({c.get('turn_count', 0)} turns)",
+                Div(str(c.get("id") or "..."), cls="conv-link-title"),
+                Div(
+                    f"{c.get('turn_count', 0)} turn" + ("s" if int(c.get("turn_count", 0) or 0) != 1 else ""),
+                    cls="conv-link-meta",
+                ),
                 hx_get=f"/c/{c.get('id')}",
                 hx_target="#main-content",
                 hx_push_url="true",
@@ -86,6 +90,7 @@ def Sidebar(conversations=None):
     return Aside(
         Div(
             H2("History", cls="sidebar-title"),
+            P("Past conversations", cls="panel-subtitle"),
             cls="panel-head",
         ),
         Div(
@@ -305,8 +310,7 @@ def render_right_panel_controls(
         H2("Agent Events", cls="sidebar-title"),
         P(
             "Inspect one run in history or live mode.",
-            cls="text-dim",
-            style="margin-top: -0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;",
+            cls="panel-subtitle",
         ),
         Form(
             hx_get="/debug/run-events",
@@ -339,6 +343,7 @@ def render_right_panel_controls(
                     value="history",
                     data_route_source="debug-controls-history",
                     cls=("btn-vibrant" if not is_live else "btn-mini btn-outline"),
+                    title="Show saved run history",
                 ),
                 Button(
                     "Live SSE",
@@ -347,6 +352,7 @@ def render_right_panel_controls(
                     value="live",
                     data_route_source="debug-controls-live",
                     cls=("btn-vibrant" if is_live else "btn-mini btn-outline"),
+                    title="Stream new run events live",
                 ),
                 Button(
                     "Clear",
@@ -357,6 +363,7 @@ def render_right_panel_controls(
                     hx_target="#events-window",
                     hx_swap="innerHTML",
                     cls="btn-mini btn-outline",
+                    title="Clear the displayed events",
                 ),
                 Button(
                     suspend_label,
@@ -367,6 +374,7 @@ def render_right_panel_controls(
                     hx_target="#events-window",
                     hx_swap="innerHTML",
                     cls="btn-mini btn-outline",
+                    title="Pause or resume the live event stream",
                 ),
                 cls="debug-toolbar",
             ),
@@ -383,6 +391,7 @@ def render_right_panel_controls(
             hx_swap="innerHTML",
             cls="btn-mini btn-outline",
             disabled=not bool(current_run_id),
+            title="Open lifecycle, checkpoints, and evidence",
         ),
         **attrs,
     )
@@ -453,7 +462,11 @@ def ChatPanel(messages=None, current_conv_id=None):
         )
 
     return Section(
-        Header(H1("GraphRAG Assistant", cls="vibrant-text chat-header"), cls="panel-head"),
+        Header(
+            H1("GraphRAG Assistant", cls="vibrant-text chat-header"),
+            P("Ask the graph, inspect live events, and run approved code in your browser.", cls="panel-subtitle"),
+            cls="panel-head chat-header-shell",
+        ),
         Div(
             Div(*msg_elements, id="chat-window", cls="chat-window scroll-area"),
             cls="panel-body",
@@ -551,9 +564,8 @@ def ScriptQueuePanel():
         Div(
             H2("Script Queue", cls="sidebar-title"),
             P(
-                "Submit a test script to append a synthetic SSE event into the third panel, then queue it here.",
-                cls="text-dim",
-                style="margin-top: -0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem;",
+                "Write or receive Python code, then approve it to run in the browser worker.",
+                cls="panel-subtitle",
             ),
             Div(
                 Textarea(
@@ -586,6 +598,7 @@ def ScriptQueuePanel():
                         cls="btn-vibrant script-queue-submit",
                         id="script-queue-submit",
                         onclick="window.submitScriptQueueFromEditor()",
+                        title="Queue this snippet and emit a preview SSE event",
                     ),
                     Button(
                         "Mock SSE Event",
@@ -593,6 +606,7 @@ def ScriptQueuePanel():
                         cls="btn-mini btn-outline script-queue-mock",
                         id="script-queue-mock",
                         onclick="window.emitMockSseCodeRunEvent()",
+                        title="Emit a deterministic SSE code event for testing",
                     ),
                     cls="script-queue-submit-row",
                 ),
@@ -602,9 +616,8 @@ def ScriptQueuePanel():
                 Div(
                     H3("Pending Queue", cls="script-queue-subtitle"),
                     P(
-                        "Approve the selected script to send it to Pyodide, or cancel to drop it.",
-                        cls="text-dim",
-                        style="margin-top: -0.25rem; margin-bottom: 0.5rem; font-size: 0.8rem;",
+                        "Select one item, then approve it to run or remove it.",
+                        cls="panel-subtitle panel-subtitle-tight",
                     ),
                     Div(
                         "No scripts queued yet.",
@@ -631,6 +644,7 @@ def ScriptQueuePanel():
                     id="script-queue-approve-btn",
                     onclick="window.approveSelectedScript()",
                     disabled=True,
+                    title="Run the selected snippet in the browser worker",
                 ),
                 Button(
                     "Cancel Selected",
@@ -639,6 +653,7 @@ def ScriptQueuePanel():
                     id="script-queue-cancel-btn",
                     onclick="window.cancelSelectedScript()",
                     disabled=True,
+                    title="Remove the selected snippet from the queue",
                 ),
                 cls="script-queue-actions",
             ),

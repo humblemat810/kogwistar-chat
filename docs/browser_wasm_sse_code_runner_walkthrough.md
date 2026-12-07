@@ -46,6 +46,11 @@ is the host page for the SSE and Pyodide demos.
 
 <img src="https://raw.githubusercontent.com/humblemat810/kogwistar-chat/main/docs/images/02_home.png" width="720" alt="Four-panel chat UI">
 
+At narrower browser widths, the four panels reflow into a two-column layout so
+the conversation and its controls remain readable without horizontal scrolling.
+
+<img src="https://raw.githubusercontent.com/humblemat810/kogwistar-chat/main/docs/images/06_ui_responsive.png" width="720" alt="Responsive two-column chat UI at 1100px">
+
 ### 3. Send a synthetic `code.run` SSE event
 
 Click **Mock SSE Event**. This dispatches the same rendered SSE code-delivery
