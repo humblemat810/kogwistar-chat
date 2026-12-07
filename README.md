@@ -1,4 +1,4 @@
-# kogwistar-htmxchat
+﻿# kogwistar-htmxchat
 This repo works with kogwistar repo https://github.com/humblemat810/kogwistar
 <p align="center">
     <img src="assets/kogwistar_256.png" width="200"/>
@@ -161,4 +161,6 @@ If you have the test dependencies installed, run the relevant test module direct
 - [FastHTML HTMX Chat API Guide](./fasthtml_htmx_chat_api_guide.md)
 - [Server-Side SSE Code Run Guide](./docs/server_side_sse_code_run_guide.md)
 - [Pyodide Worker Communication](./docs/pyodide_worker_communication.md)
+- [Browser/WASM, SSE and Code Runner Walkthrough](./docs/browser_wasm_sse_code_runner_walkthrough.md)
+
 
