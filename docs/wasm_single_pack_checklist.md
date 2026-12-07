@@ -59,7 +59,7 @@ The chat dependency set now pins the tested FastHTML 0.15 line and uses a
 transparent `Div` instead of the removed `Group` helper, so the legacy four
 panel layout remains compatible with current CI dependencies.
 
-The pack pins workbench commit `0acd2c3`, which consumes the extracted Core
+The pack pins workbench commit `d448718`, which consumes the extracted Core
 conversation crate and LLM-Wiki memory crate directly. Core is pinned to the
 browser-safe runtime-clock merge `57d73f5`.
 

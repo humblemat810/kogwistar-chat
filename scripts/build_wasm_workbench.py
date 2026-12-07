@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 
-DEFAULT_WORKBENCH_REVISION = "0acd2c30780615a346bc051feb26f80593314e35"
+DEFAULT_WORKBENCH_REVISION = "d448718e9373eaa5aef08aeab1a070200aa8acab"
 RUNTIME_FILES = ("sw.js", "worker.js", "sse_shim.mjs")
 
 
