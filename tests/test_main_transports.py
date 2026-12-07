@@ -491,11 +491,11 @@ def test_debug_live_stream_yields_multiple_frames_over_time(monkeypatch):
     items = asyncio.run(run())
 
     assert len(items) == 3
-    assert f"evt-{run_id}-1" not in items[0][1]["data"]
-    assert f"evt-{run_id}-2" not in items[1][1]["data"]
-    assert f"evt-{run_id}-3" in items[2][1]["data"]
-    assert f"evt-{run_id}-1" in items[2][1]["data"]
-    assert f"evt-{run_id}-2" in items[2][1]["data"]
+    assert f'id="evt-{run_id}-1"' not in items[0][1]["data"]
+    assert f'id="evt-{run_id}-2"' not in items[1][1]["data"]
+    assert f'id="evt-{run_id}-3"' in items[2][1]["data"]
+    assert f'id="evt-{run_id}-1"' in items[2][1]["data"]
+    assert f'id="evt-{run_id}-2"' in items[2][1]["data"]
     assert items[1][0] - items[0][0] >= 0.02
     assert items[2][0] - items[1][0] >= 0.02
     assert session["debug_panel"]["mode"] == "history"
