@@ -115,7 +115,10 @@ Current behavior:
 
 The sandbox in this project is **not** the Pyodide worker.
 
-The Pyodide worker runs inside the browser and can access the browser app state and DOM-driven UI flow. That makes the browser application the practical boundary for this experiment.
+The Pyodide worker runs in a separate browser worker context. It has no direct
+DOM access; the main thread mediates messages and UI approval. This separation
+keeps Python execution off the UI thread, but does not make the worker a
+security sandbox or a server-side isolation boundary.
 
 So when we say "sandbox" here, we mean the browser app plus the worker, not a server-side isolation boundary.
 

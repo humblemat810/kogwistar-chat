@@ -1,8 +1,24 @@
 # FastHTML HTMX Chat Application with Pyodide Worker
 
+> **Status, 2026-09-28:** The proposal below is a historical design draft, not
+> a current task list. The app now implements FastHTML/HTMX chat, backend OIDC
+> and dev-token login paths, conversation APIs, poll and SSE event delivery,
+> run inspection/resume routes, and an optional approval-gated browser Pyodide
+> worker. See `operations_guide.md` for current settings and `README.md` for
+> the worker's security boundary.
+>
+> Important corrections to the old draft: OIDC uses backend
+> `/api/auth/login?return_to=...`; `/auth/dev-token` is a separate development
+> path, not username/password login. SSE is relayed by the app at
+> `/events/{run_id}` from the backend `/api/runs/{run_id}/events` endpoint.
+> A Web Worker isolates work from the UI thread but is not a security sandbox.
+> Backend workflow/run/ACL state remains authoritative. Token refresh is not
+> implemented. Treat the proposed features and verification list below as
+> history unless a current issue or code change reactivates them.
+
 This project implements a modern, premium chat application using FastHTML and HTMX, integrated with an existing GraphRAG server. It features OAuth2-style login and a client-side Pyodide worker to offload server processing for Python script execution.
 
-## Proposed Changes
+## Historical Proposal (Superseded)
 
 ### Core Chat Application
 - **FastHTML & HTMX**: Use FastHTML for the server-side logic and HTMX for dynamic UI updates without page reloads.
@@ -40,19 +56,19 @@ Turn 1 -> Turn 2 -> Turn 3 -> Turn 4
 
 ### [Component] HTMX Chat App
 
-#### [NEW] [main.py](file:///c:/Users/chanh/Documents/htmxchat/main.py)
+#### [NEW] [main.py](../main.py)
 The entry point for the FastHTML application, handling routing, session management, and HTMX partials.
 
-#### [NEW] [graph_api.py](file:///c:/Users/chanh/Documents/htmxchat/graph_api.py)
+#### [NEW] [graph_api.py](../graph_api.py)
 A utility for interacting with the GraphRAG server, including JWT authentication and SSE client logic.
 
-#### [NEW] [static/style.css](file:///c:/Users/chanh/Documents/htmxchat/static/style.css)
+#### [NEW] [static/style.css](../static/style.css)
 Premium Vanilla CSS for the application interface.
 
-#### [NEW] [static/worker.js](file:///c:/Users/chanh/Documents/htmxchat/static/worker.js)
+#### [NEW] [static/worker.js](../static/worker.js)
 The Pyodide Web Worker implementation for client-side Python execution.
 
-#### [NEW] [requirements.txt](file:///c:/Users/chanh/Documents/htmxchat/requirements.txt)
+#### [NEW] [requirements.txt](../requirements.txt)
 Python dependencies: `python-fasthtml`, `httpx`, `python-jose`, `pydantic`.
 
 ## Verification Plan

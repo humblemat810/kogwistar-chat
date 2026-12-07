@@ -12,14 +12,14 @@ The backend GraphRAG service must be running separately and reachable through `G
 ## Environment Variables
 
 - `GRAPHRAG_SERVER_URL` - GraphRAG backend base URL, for example `http://localhost:28110`
-- `CHAT_APP_PORT` - frontend port, default `5001`
-- `CHAT_APP_URL` - frontend base URL used for the login redirect, default `http://localhost:5001`
+- `CHAT_APP_PORT` - frontend port, default `5173`
+- `CHAT_APP_URL` - frontend base URL used for the login redirect, default `http://localhost:5173`
 - `CHAT_WORKFLOW_ID` - backend answer workflow, default `agentic_answering.v2`; set `debug.rag.v1` explicitly for the debug path
 - `AUTH_ALLOWED_RETURN_URLS` - comma-separated exact browser return URLs accepted by core OIDC auth; include `CHAT_APP_URL/`
 - `CHAT_POLL_INTERVAL_MS` - polling interval for non-SSE mode, default `750`
 - `CHAT_STREAM_MODE` - `poll` or `sse`, default `poll`
 - `CHAT_LOG_LEVEL` - logging level, default `INFO`
-- `SECRET_KEY` - session signing key
+- `SECRET_KEY` - session signing key; set a unique high-entropy value outside local development (the code's built-in fallback is not suitable for deployment)
 
 ## Automated Start
 

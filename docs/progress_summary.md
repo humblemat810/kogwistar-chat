@@ -1,5 +1,12 @@
 # HTMX Chat App — Progress Summary
 
+> **Historical snapshot:** The progress table and "What's Next" list below are
+> from 2026-03-12 and are not current status. Several listed items are now
+> implemented, and its endpoint/authentication descriptions are obsolete.
+> Current operation is documented in `operations_guide.md`; current route and
+> security semantics are summarized in `implementation_plan.md` above the
+> historical proposal. Do not use this snapshot to infer today's test gaps.
+
 > **Date**: 2026-03-12  
 > **Scope**: Two repos — `htmxchat` (frontend) and `graphrag_v2_working_tree` (backend)
 
