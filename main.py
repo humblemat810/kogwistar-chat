@@ -19,12 +19,14 @@ import logging
 import os
 import time
 import uuid
+from pathlib import Path
 from urllib.parse import urlencode
 from typing import Any, cast
 
 from dotenv import load_dotenv
 from fasthtml.common import *
 from sse_starlette.sse import EventSourceResponse
+from starlette.exceptions import HTTPException
 
 import asyncio as _asyncio
 
@@ -279,7 +281,39 @@ app, rt = fast_app(
     secret_key=os.getenv("SECRET_KEY", "default-secret-key"),
     lifespan=lifespan,
     pico=True,
+    exts=[],
 )
+
+_REPO_ROOT = Path(__file__).resolve().parent
+_WASM_PACK_ROOT = (_REPO_ROOT / "static" / "wasm").resolve()
+
+
+def _wasm_pack_file(relative_path: str, *, root: Path | None = None) -> Path:
+    asset_root = (root or _WASM_PACK_ROOT).resolve()
+    candidate = (asset_root / relative_path).resolve()
+    if not candidate.is_relative_to(asset_root):
+        raise HTTPException(status_code=404, detail="WASM asset not found")
+    return candidate
+
+
+def _wasm_pack_response(
+    relative_path: str,
+    *,
+    headers: dict[str, str] | None = None,
+    root: Path | None = None,
+    media_type: str | None = None,
+) -> FileResponse:
+    candidate = _wasm_pack_file(relative_path, root=root)
+    if not candidate.is_file():
+        raise HTTPException(status_code=404, detail="WASM asset not found")
+    response_headers = {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Cross-Origin-Opener-Policy": "same-origin",
+    }
+    if headers:
+        response_headers.update(headers)
+    return FileResponse(candidate, headers=response_headers, media_type=media_type)
 
 graph_api = GraphAPI()
 
@@ -1790,6 +1824,80 @@ def static_files(path: str):
     return FileResponse(f"static/{path}")
 
 
+@rt("/browser")
+def browser_page():
+    """Serve the standalone HTMX plus Rust/WASM browser application."""
+
+    return FileResponse(
+        _REPO_ROOT / "static" / "browser.html",
+        headers={
+            "Cache-Control": "no-store",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "Cross-Origin-Opener-Policy": "same-origin",
+        },
+    )
+
+
+@rt("/wasm-page.js")
+def wasm_page_script():
+    """Serve the browser-page relay for the generated WASM pack."""
+
+    return FileResponse(
+        _REPO_ROOT / "static" / "wasm_page.js",
+        media_type="text/javascript",
+        headers={
+            "Cache-Control": "no-store",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "Cross-Origin-Opener-Policy": "same-origin",
+        },
+    )
+
+
+@rt("/wasm-sw.js")
+def wasm_service_worker():
+    """Serve the application Service Worker with root scope."""
+
+    return _wasm_pack_response(
+        "sw.js",
+        headers={"Service-Worker-Allowed": "/"},
+    )
+
+
+@rt("/wasm-worker.js")
+def wasm_application_worker():
+    """Serve the dedicated worker that owns WASM and PGlite."""
+
+    return _wasm_pack_response("worker.js", media_type="text/javascript")
+
+
+@rt("/wasm-shared-worker.js")
+def wasm_shared_worker():
+    """Serve the shared worker that owns one browser PGlite database."""
+
+    return _wasm_pack_response("worker.js", media_type="text/javascript")
+
+
+@rt("/wasm-sse-shim.mjs")
+def wasm_sse_shim():
+    """Serve the worker-backed HTMX SSE adapter."""
+
+    return _wasm_pack_response("sse_shim.mjs", media_type="text/javascript")
+
+
+@rt("/pkg/{path:path}")
+def wasm_package(path: str):
+    """Serve one generated wasm-bindgen package asset."""
+
+    return _wasm_pack_response(path, root=_WASM_PACK_ROOT / "pkg")
+
+
+@rt("/vendor/pglite/{path:path}")
+def wasm_pglite_vendor(path: str):
+    """Serve one generated PGlite browser asset."""
+
+    return _wasm_pack_response(path, root=_WASM_PACK_ROOT / "vendor" / "pglite")
+
+
 @rt("/logout")
 def get_logout(session):
     """Clear the session and send the user back to the login screen."""
@@ -1816,6 +1924,20 @@ _RELOAD_EXCLUDES = [
     "**/artifacts/**",
     "chat_app.log",
 ]
+
+
+def _prioritize_explicit_routes() -> None:
+    """Keep FastHTML's static catch-all after the application's routes."""
+
+    catch_all_path = "/{fname:path}.{ext:static}"
+    for route in list(app.router.routes):
+        if getattr(route, "path", None) == catch_all_path:
+            app.router.routes.remove(route)
+            app.router.routes.append(route)
+            return
+
+
+_prioritize_explicit_routes()
 
 # Keep hot-reload useful for code and UI edits, but ignore the common noisy
 # files that editors, test runs, and the app itself generate.

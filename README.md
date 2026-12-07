@@ -29,6 +29,8 @@ The app is intentionally split into three layers:
 - `main.py` handles routes, session state, and SSE relay logic.
 - `components.py` builds the FastHTML fragments that HTMX swaps into the page.
 - `static/app.js` handles browser-side behavior, including SSE event handling, debug tracing, and the Pyodide worker integration.
+- `static/browser.html` is the Rust/WASM browser application shell.
+- `scripts/build_wasm_workbench.py` assembles the deterministic browser pack.
 
 The important idea is that the server emits HTML fragments and the browser swaps them in. For live runs, the backend stream is relayed through the app and then presented in the browser as HTMX-friendly SSE updates.
 
@@ -59,6 +61,35 @@ python main.py
 ```
 
 If your environment uses a different entrypoint or dev server command, use the project-specific script you already have configured.
+
+## Rust/WASM Browser Pack
+
+The `/browser` route serves a second application shell from the same FastHTML
+process. HTMX 2 talks through a root-scope Service Worker to a browser-owned
+PGlite database and the shared Rust/WASM workbench runtime.
+
+Build the deterministic pack from a checked-out
+`kogwistar-wasm-workbench` sibling:
+
+```bash
+python scripts/build_wasm_workbench.py \
+  --workbench-repo ../kogwistar-wasm-workbench
+python main.py
+```
+
+Open `http://127.0.0.1:5173/browser`. The generated `static/wasm/` directory
+is ignored; `generated/` is also ignored because the OpenAPI client is a
+rebuildable artifact with an explicit source-checkout fallback.
+
+Run the real-browser proof with:
+
+```bash
+python tests/browser_wasm_single_pack.py --browser chromium
+```
+
+The proof checks the Rust fragment transport, browser PGlite data and literal
+page reload persistence. See `docs/wasm_single_pack_checklist.md` for the
+frozen acceptance set.
 
 ## Streaming Modes
 
