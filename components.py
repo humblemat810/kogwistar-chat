@@ -461,9 +461,10 @@ def ChatPanel(messages=None, current_conv_id=None):
         Footer(
             Form(hx_post="/send-message", hx_target="#chat-window", hx_swap="beforeend")(
                 Input(type="hidden", name="conv_id", value=current_conv_id or ""),
-                Group(
+                    Div(
                     Input(name="message", placeholder="Type your message...", id="message-input", cls="chat-input"),
                     Button("Send", cls="btn-vibrant"),
+                        style="display: contents",
                 ),
                 hx_on__after_request="this.querySelector('#message-input').value = ''",
             ),

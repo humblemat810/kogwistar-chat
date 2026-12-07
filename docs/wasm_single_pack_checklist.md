@@ -46,13 +46,17 @@ PASS. 10 of 10 frozen cases pass.
   Service Worker transport, and no native EventSource is constructed.
 - CP-1.7 PASS: the graph remains present after a literal `page.reload()`.
 - CP-1.9 PASS: the legacy transport and Pyodide worker suite passes.
-- CP-1.10 PASS: the complete non-manual suite reports 33 passed, 1 skipped and
-  1 deselected.
+- CP-1.10 PASS: the complete non-manual suite reports 34 passed and 1
+  deselected in the clean CI dependency set.
 
 The stale per-frame event-row expectations were updated to the deterministic
 terminal-window contract introduced by commit `489b634`. The generated OpenAPI
 client remains ignored and is validated when present; a clean source checkout
 must use the existing HTTP fallback.
+
+The chat dependency set now pins the tested FastHTML 0.15 line and uses a
+transparent `Div` instead of the removed `Group` helper, so the legacy four
+panel layout remains compatible with current CI dependencies.
 
 ## Progress
 

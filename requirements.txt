@@ -1,4 +1,4 @@
-python-fasthtml
+python-fasthtml>=0.15,<0.16
 httpx
 python-jose[cryptography]
 pydantic
