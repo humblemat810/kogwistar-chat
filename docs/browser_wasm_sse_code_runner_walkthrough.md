@@ -37,14 +37,14 @@ Then open:
 
 Use **Dev Login (RW Access)** when you want to avoid a real OIDC flow.
 
-![Login page](./images/01_login.png)
+<img src="images/01_login.png" width="720" alt="Login page">
 
 ### 2. Enter the four-panel chat UI
 
 The fake backend supplies the deterministic conversation and completed run. This
 is the host page for the SSE and Pyodide demos.
 
-![Four-panel chat UI](./images/02_home.png)
+<img src="images/02_home.png" width="720" alt="Four-panel chat UI">
 
 ### 3. Send a synthetic `code.run` SSE event
 
@@ -56,7 +56,7 @@ path that the browser uses for real `code.run` messages:
 - the **Run in Browser** button is attached,
 - the code is also placed in **Script Queue**.
 
-![SSE-rendered code block and queued script](./images/03_sse_code_delivery.png)
+<img src="images/03_sse_code_delivery.png" width="720" alt="SSE-rendered code block and queued script">
 
 ### 4. Run the queued script in the browser
 
@@ -64,7 +64,7 @@ Select the queued script and click **Approve Selected**. The browser sends it to
 the separate Pyodide worker and waits for the worker result. The queue item
 changes to **Completed** when the worker returns.
 
-![Pyodide worker result](./images/04_code_runner_result.png)
+<img src="images/04_code_runner_result.png" width="720" alt="Pyodide worker result">
 
 ### 5. Open the Rust/WASM browser stack
 
@@ -74,7 +74,7 @@ Navigate to `/browser`. The status line should show:
 - `the wasm fragment router is serving the browser`
 - the browser PGlite graph contains `start` and `finish`.
 
-![Rust/WASM browser stack](./images/05_wasm_browser_stack.png)
+<img src="images/05_wasm_browser_stack.png" width="720" alt="Rust/WASM browser stack">
 
 ## What is proven
 
@@ -92,3 +92,4 @@ The current Pyodide code runner lives on the `/` chat page, not inside the
 
 - `/` proves HTML/SSE code delivery and Python execution in the browser.
 - `/browser` proves the shared Rust/WASM fragment and browser-owned PGlite path.
+
