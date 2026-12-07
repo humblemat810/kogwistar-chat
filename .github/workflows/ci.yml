@@ -95,7 +95,16 @@ jobs:
         run: python -m pip install -e ".[dev,browser]"
 
       - name: Run the chat regression suite
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: |
+          set -o pipefail
+          python -m pytest tests -q -p no:cacheprovider 2>&1 | tee pytest-output.txt
+
+      - name: Upload the pytest output
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pytest-output
+          path: pytest-output.txt
 
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
