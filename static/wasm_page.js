@@ -59,6 +59,25 @@ async function boot() {
     const wasm = await import("/pkg/kogwistar_wasm_workbench.js");
     await wasm.default("/pkg/kogwistar_wasm_workbench_bg.wasm");
     const database = await PGlite.create(`idb://${databaseName}`);
+    const conversationOperations = JSON.parse(await wasm.conversation_operations_json());
+    const memoryCapture = JSON.parse(await wasm.capture_memory_json(JSON.stringify([{
+        workspace_id: "chat-browser",
+        statement: "chat browser memory",
+        rationale: "portable memory crate in the single pack",
+        kind: "decision",
+        confidence: "verified",
+    }])));
+    const memoryRecall = JSON.parse(await wasm.recall_memory_json(
+        "chat-browser",
+        "memory",
+        true,
+        null,
+    ));
+    window.__CHAT_BROWSER_SERVICES__ = {
+        conversationOperations,
+        memoryCapture,
+        memoryRecall,
+    };
     wasm.bind_database(database);
     window.__CLOSE_WASM_DATABASE__ = () => database.close();
     trace.push({ type: "stage", stage: "wasm-pglite-ready" });

@@ -43,7 +43,8 @@ PASS. 10 of 10 frozen cases pass.
   exclusion are covered.
 - CP-1.6 through CP-1.8 PASS in Chromium: HTMX receives the Rust fragment,
   the browser PGlite graph contains the workflow nodes, the response proves
-  Service Worker transport, and no native EventSource is constructed.
+  Service Worker transport, no native EventSource is constructed, and the same
+  pack exposes the shared conversation registry and portable memory service.
 - CP-1.7 PASS: the graph remains present after a literal `page.reload()`.
 - CP-1.9 PASS: the legacy transport and Pyodide worker suite passes.
 - CP-1.10 PASS: the complete non-manual suite reports 34 passed and 1
@@ -57,6 +58,10 @@ must use the existing HTTP fallback.
 The chat dependency set now pins the tested FastHTML 0.15 line and uses a
 transparent `Div` instead of the removed `Group` helper, so the legacy four
 panel layout remains compatible with current CI dependencies.
+
+The pack pins workbench commit `0acd2c3`, which consumes the extracted Core
+conversation crate and LLM-Wiki memory crate directly. Core is pinned to the
+browser-safe runtime-clock merge `57d73f5`.
 
 ## Progress
 

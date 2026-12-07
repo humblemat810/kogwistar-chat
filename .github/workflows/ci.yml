@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  WORKBENCH_REVISION: ee50e368952667cc70dce83c46ed32097f93887d
-  KOGWISTAR_REVISION: 933c515f24acdb970242401ed6e57e3ccbb5f11b
+  WORKBENCH_REVISION: 0acd2c30780615a346bc051feb26f80593314e35
+  KOGWISTAR_REVISION: 57d73f5faa4cbc62a4de7560847ce116cde2739f
   KOGWISTAR_LLM_WIKI_REVISION: 1200610a1a71cd2c4151f5aac6e30c230ba13863
 
 jobs:
@@ -70,6 +70,12 @@ jobs:
       - name: Build the Rust/WASM browser modules
         working-directory: kogwistar-wasm-workbench
         run: node scripts/build-wasm.mjs
+
+      - name: Verify the workbench browser services
+        working-directory: kogwistar-wasm-workbench
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/proof_e2e.mjs --browser chromium
 
       - name: Set up Python
         uses: actions/setup-python@v7

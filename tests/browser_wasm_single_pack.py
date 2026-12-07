@@ -142,6 +142,21 @@ def run(browser_name: str) -> None:
                 native_event_source_calls == 0,
                 str(native_event_source_calls),
             )
+            service_results = page.evaluate("window.__CHAT_BROWSER_SERVICES__")
+            check(
+                "the single pack exposes the shared conversation registry",
+                any(
+                    operation == "aa_prepare" and version == "v1"
+                    for operation, version in service_results.get("conversationOperations", [])
+                ),
+                str(service_results.get("conversationOperations")),
+            )
+            check(
+                "the single pack captures and recalls portable memory",
+                service_results.get("memoryCapture", {}).get("status") == "captured"
+                and service_results.get("memoryRecall", {}).get("count") == 1,
+                str(service_results.get("memoryRecall")),
+            )
 
             page.evaluate("window.__CLOSE_WASM_DATABASE__()")
             page.reload(wait_until="load")
